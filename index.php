@@ -16,98 +16,98 @@ class AnggotaSekolah
     // bikin objek baru untuk ngisi data awal anggota
     public function __construct(string $nis, string $nama, string $kodeJurusan, string $statusAkun = 'Reguler')
     {
-        $this->nis = $nis; // mengisi properti dari paramenter
-        $this->setNama($nama); // Fungi nya buat ngeLewatin validasi  biar namanya dipastikan nggak kosong
-        $this->kodeJurusan = $kodeJurusan; // menyimpan kode jurusan
-        $this->statusAkun = $statusAkun; // menyimpan status akun ke properti
+        $this->nis = $nis; // mengisi nilai nis ke properti
+        $this->setNama($nama); // Fungi nya buat mengecek dan mengisi nama lewat method yang udah di buat
+        $this->kodeJurusan = $kodeJurusan; // mengisi nilai kode jurusan ke properti
+        $this->statusAkun = $statusAkun; // mengisi nilai status akun ke properti
     }
 
     // Method khusus buat mengatur  mengubah nama dan mengecek biar nggak kosong
     public function setNama(string $nama): void
     {
-        $inputBersih = trim($nama); // fungsi untuk menghapus spasi 
-        if ($inputBersih === '') { // fungsi untuk mengecek setelah di hapus 
+        $inputBersih = trim($nama); // fungsi buat ngehapus spasi di awal dan akhir nama 
+        if ($inputBersih === '') { // ini buat ngecek nama kosong atau tidak
             throw new InvalidArgumentException("Nama tidak boleh kosong.");  // kalau masih kosong akan ada pesan eror 
         }
-        $this->nama = $inputBersih; // setelah isi nama akan disimpan ke sebuah properti
+        $this->nama = $inputBersih; // kalau nama sudah diisi akan di simpan ke properti
     }
 
-    // Kumpulan buat ngambil data properti yang (private/protected)
-    public function getNama(): string { return $this->nama; }  //mengambil nilai nama dari properti
+    // Method getter buat ngambil data dari properti yang private/protected
+    public function getNama(): string { return $this->nama; }  // mengambil nilai nama dari properti
     public function getNis(): string { return $this->nis; }   // mengambil  nilai nis dari properti
     public function getKodeJurusan(): string { return $this->kodeJurusan; } // mengambil nilai kode jurusan dari properti
-    public function getStatusAkun(): string { return $this->statusAkun; }  // mengambil nila status akun dari properti
+    public function getStatusAkun(): string { return $this->statusAkun; }  // mengambil nilai status akun dari properti
 
-    // manggil constant TAHUN_AJARAN 
+    // Method buat menampilkan info singkat dari data anggota sekolah
     public function infoSingkat(): string
     {
         return sprintf("[%s] %s (%s) | %s | TA %s", $this->nis, $this->nama, $this->statusAkun, $this->kodeJurusan, self::TAHUN_AJARAN); // menggagbungkan data pada objek
     }
 
-    // panggil objek yang udah selesai/dihapus dari memori
+    // Destructor biar nggak ada eror kalau objek dihapus
     public function __destruct() {}
 }
 
-// ini fungsi Class turunan yang mewarisi semua sifat dan method dari AnggotaSekolah
-class PesertaDidik extends AnggotaSekolah
+// Bikin class turunan dari AnggotaSekolah khusus buat data siswa
+class PesertaDidik extends AnggotaSekolah 
 {
-    // Tambahkan properti yang punya  PesertaDidik
+    // Properti tambahan khusus buat siswa, misalnya kelas atau asal sekolah
     private string $keterangan;
 
-    // Constructor turunan menerima data lengkap  data umum ke constructor induk
+    // Bikin objek baru buat ngisi data awal siswa, termasuk keterangan kelas/asal sekolah
     public function __construct(string $nis, string $nama, string $kodeJurusan, string $statusAkun, string $keterangan)
     {
-        parent::__construct($nis, $nama, $kodeJurusan, $statusAkun); // fungsi nya untuk memanggil construstor dengan class induk dan langsung terisi
-        $this->keterangan = $keterangan;// mengisi properti pada turunan
+        parent::__construct($nis, $nama, $kodeJurusan, $statusAkun); // memanggil constructor induk biar properti induk ikut terisi
+        $this->keterangan = $keterangan;// mengisi nilai keterangan ke properti
     }
 
-    // Getter itu buat mengambil isi keterangan pada siswa
-    public function getKeterangan(): string { return $this->keterangan; }   // mengambil nilai keterangan
-
-    // meNulis ulang method induk biar  ditambahin keterangan kelas/asal sekolah
+    // Method getter buat ngambil data keterangan dari properti yang private
+    public function getKeterangan(): string { return $this->keterangan; }   // mengambil nilai keterangan dari properti
+    
+    // Method infoSingkat() di alihlkan biar bisa menampilkan keterangan kelas/asal sekolah juga
     public function infoSingkat(): string
     {
-        return parent::infoSingkat() . " | " . $this->keterangan; //menampilkan infosingkat dari class induk
+        return parent::infoSingkat() . " | " . $this->keterangan; //menampilkan  method infosingkat dari class induk
     }
 }
 
-// Class kumpulan data sekolah (pakai static biar bisa langsung dipanggil tanpa bikin objek baru)
-class DataSekolah
+// bikin class data sekolah khusus buat menampung data siswa dan nilai di memori
+class DataSekolah 
 {
-    // Daftar  jurusan yang tersedia
+    // Fungsi nya buat menampung daftar jurusan yang valid
     public static array $jurusan = [
         'IPA' => 'ILMU PENGETAHUAN ALAM', // Fungsinya buat mengisi data jurusan
         'IPS' => 'ILMU PENGETAHUAN SOSIAL', // Fungsinya buat mengisi data jurusan
     ];
-    // Wadah buat menampung daftar siswa dan nilai pada memori
+    // Fungsi nya buat menampung data siswa dan nilai di memori
     public static array $siswa = []; // menampung data siswa di memori
     public static array $nilai = []; // menampung data nilai di memori
 
-    // untuk mengosongkan ulang isi data siswa dan nilai sebelum diisi data terbaru
+    // Fungsi nya buat menghapus semua data siswa dan nilai di memori
     public static function resetWadah(): void
     {
         self::$siswa = [];  // menghapus data siswa
         self::$nilai = [];  // mengahapus dta nilai 
     }
 
-    // mengisi objek PesertaDidik data $siswa dan mengecek jurusannya valid atau tidaknya
+    // Fungsi nya buat menambahkan data siswa ke wadah static class
     public static function catatSiswa(PesertaDidik $peserta): void
     {
-        $kode = $peserta->getKodeJurusan(); // fungsi nya buat mengambil kode jurusan dari objeknya
-        if (!isset(self::$jurusan[$kode])) {  // mengecek apakah kode jurusan sudah ada
-            throw new InvalidArgumentException("Kode jurusan '$kode' tidak terdaftar."); // kalau belum ada akan ada keterangan eror
+        $kode = $peserta->getKodeJurusan(); // mengambil nilai kode jurusan dari method getKodeJurusan
+        if (!isset(self::$jurusan[$kode])) {  // ngecek kode jurusan sudah terdaftar atau belum
+            throw new InvalidArgumentException("Kode jurusan '$kode' tidak terdaftar."); // kalau belum  akan ada keterangan eror
         }
-        self::$siswa[$peserta->getNis()] = [  // fungsinya untuk menyimpan data nis
+        self::$siswa[$peserta->getNis()] = [  // mengisi data siswa ke static class
             'nis'        => $peserta->getNis(), // mengisi data nis dari method 
             'nama'       => $peserta->getNama(), // mengisi data nama dari method
             'status'     => $peserta->getStatusAkun(), // mengisi data staus dari method
-            'jurusan'    => $kode,                     // mengisi data jurusan dari variabelnya
+            'jurusan'    => $kode,                     // mengisi data kode jurusan dari method
             'keterangan' => $peserta->getKeterangan(), // mengisi data keterangan dari method
-            'ta'         => PesertaDidik::TAHUN_AJARAN, // meNgambil constant lewat nama class turunan dari tahun ajarannya
+            'ta'         => PesertaDidik::TAHUN_AJARAN, // mengisi data tahun ajaran dari method
         ];
     }
 
-    // mengisi nilai mapel ke isi $nilai kalau NIS siswanya memang terdaftar
+    // Fungsi nya buat menambahkan data nilai ke fungsi static class
     public static function catatNilai(string $nis, string $mapel, int $angka): void
     {
         if (!isset(self::$siswa[$nis])) { // mengecek nis nya sudah terdaftar atau belum 
@@ -129,7 +129,7 @@ class DataSekolah
     }
 }
 
-// Class turunan dari DataSekolah khusus buat ngatur warna status aksi CRUD
+// Bikin class turunan dari DataSekolah khusus buat menampilkan warna teks
 class TampilanWarnaCrud extends DataSekolah
 {
     // Nentuin kode warna teks sesuai status aksi terakhir yang baru dilakukan
@@ -148,7 +148,7 @@ class TampilanWarnaCrud extends DataSekolah
 $berkasJson = __DIR__ . '/penyimpanan_siswa.json';
 $dataStandar = [
     'siswa' => [
-        ['nis' => '202601', 'nama' => 'Alya',  'jurusan' => 'IPA', 'status' => 'Reguler',  'keterangan' => 'Kelas XI MIPA 2'],
+        ['nis' => '202601', 'nama' => 'Alya',  'jurusan' => 'IPA', 'status' => 'Reguler',  'keterangan' => 'Kelas XI MIPA 2 '],
         ['nis' => '202602', 'nama' => 'Bagas', 'jurusan' => 'IPS', 'status' => 'Pindahan', 'keterangan' => 'Asal SMK Negeri 1'],
     ],
     'nilai' => [
@@ -157,69 +157,69 @@ $dataStandar = [
     ],
 ];
 
-if (!file_exists($berkasJson)) {
-    file_put_contents($berkasJson, json_encode($dataStandar, JSON_PRETTY_PRINT));
+if (!file_exists($berkasJson)) { // fungsi buat ngecek file json nya sudah ada atau belum, kalau belum akan di buatkan file json baru
+    file_put_contents($berkasJson, json_encode($dataStandar, JSON_PRETTY_PRINT)); // fungsi buat bikin file json baru dan mengisi data standar ke dalamnya
 }
 
-$db = json_decode((string)file_get_contents($berkasJson), true);
-if (!is_array($db) || !isset($db['siswa'], $db['nilai'])) {
-    $db = $dataStandar;
+$db = json_decode((string)file_get_contents($berkasJson), true); // fungsi buat ngambil data dari file json dan di ubah ke array
+if (!is_array($db) || !isset($db['siswa'], $db['nilai'])) {   // ngecek kalau data json nya bukan array atau tidak ada data siswa dan nilai, maka akan di reset ke data standar
+    $db = $dataStandar; // kalau data json nya tidak valid maka akan di reset ke data standar 
 }
 
-$cariIndeksSiswa = function (array $daftar, string $nis): int {
-    foreach ($daftar as $i => $baris) {
-        if ($baris['nis'] === $nis) {
-            return $i;
+$cariIndeksSiswa = function (array $daftar, string $nis): int { // fungsi buat ngecek nis nya sudah ada atau belum di data siswa
+    foreach ($daftar as $i => $baris) { // ngecek setiap baris data siswa
+        if ($baris['nis'] === $nis) { // ngecek nis nya sudah ada atau belum
+            return $i; // kalau sudah ada maka akan mengembalikan indeks baris data siswa
         }
     }
-    return -1;
+    return -1; // kalau belum ada maka akan mengembalikan -1
 };
 
-$pesanGagal = '';
-$statusAksi = $_GET['status'] ?? 'INFO';
-$nisEdit = trim($_GET['edit'] ?? '');
-$idxEdit = $nisEdit !== '' ? $cariIndeksSiswa($db['siswa'], $nisEdit) : -1;
-$dataEdit = $idxEdit >= 0 ? $db['siswa'][$idxEdit] : null;
+$pesanGagal = ''; // fungsi buat menampung pesan eror kalau ada kesalahan saat proses tambah, ubah, hapus, atau reset data
+$statusAksi = $_GET['status'] ?? 'INFO';// fungsi buat menampung status aksi terakhir yang baru dilakukan, kalau tidak ada maka akan menampilkan INFO
+$nisEdit = trim($_GET['edit'] ?? ''); // fungsi buat menampung nis siswa yang mau di edit, kalau tidak ada maka akan menampilkan kosong
+$idxEdit = $nisEdit !== '' ? $cariIndeksSiswa($db['siswa'], $nisEdit) : -1; // fungsi buat menampung indeks baris data siswa yang mau di edit, kalau tidak ada maka akan menampilkan -1
+$dataEdit = $idxEdit >= 0 ? $db['siswa'][$idxEdit] : null; // fungsi buat menampung data siswa yang mau di edit, kalau tidak ada maka akan menampilkan null
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $aksi = $_POST['aksi'] ?? '';
-    try {
-        if ($aksi === 'tambah_siswa') {
-            $statusAksi = 'CREATE';
-            $nis = trim($_POST['nis'] ?? '');
-            $nama = trim($_POST['nama'] ?? '');
-            $jurusan = trim($_POST['jurusan'] ?? 'RPL');
-            if ($nis === '' || $nama === '') {
-                throw new InvalidArgumentException("NIS dan Nama wajib diisi.");
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { // ngecek kalau request method nya POST, maka akan menjalankan proses tambah, ubah, hapus, atau reset data
+    $aksi = $_POST['aksi'] ?? ''; // fungsi buat menampung aksi yang mau dilakukan, kalau tidak ada maka akan menampilkan kosong
+    try { // ngecek kalau ada kesalahan saat proses tambah, ubah, hapus, atau reset data
+        if ($aksi === 'tambah_siswa') { // ngecek kalau aksi nya tambah siswa
+            $statusAksi = 'CREATE'; // menampung status aksi terakhir yang baru dilakukan
+            $nis = trim($_POST['nis'] ?? ''); // fungsi buat menampung nis siswa yang mau di tambah, kalau tidak ada maka akan menampilkan kosong
+            $nama = trim($_POST['nama'] ?? '');// fungsi buat menampung nama siswa yang mau di tambah, kalau tidak ada maka akan menampilkan kosong
+            $jurusan = trim($_POST['jurusan'] ?? 'IPA'); // fungsi buat menampung jurusan siswa yang mau di tambah, kalau tidak ada maka akan menampilkan IPA
+            if ($nis === '' || $nama === '') {// ngecek kalau nis atau nama nya kosong, maka akan menampilkan pesan eror
+                throw new InvalidArgumentException("NIS dan Nama wajib diisi."); // kalau nis atau nama nya kosong maka akan menampilkan pesan eror
             }
-            if ($cariIndeksSiswa($db['siswa'], $nis) >= 0) {
-                throw new InvalidArgumentException("NIS '$nis' sudah dipakai.");
+            if ($cariIndeksSiswa($db['siswa'], $nis) >= 0) { // ngecek kalau nis nya sudah ada di data siswa, maka akan menampilkan pesan eror
+                throw new InvalidArgumentException("NIS '$nis' sudah dipakai."); // kalau nis nya sudah ada maka akan menampilkan pesan eror
             }
-            if (!isset(TampilanWarnaCrud::$jurusan[$jurusan])) {
-                throw new InvalidArgumentException("Jurusan tidak valid.");
+            if (!isset(TampilanWarnaCrud::$jurusan[$jurusan])) { // ngecek kalau jurusan nya tidak valid, maka akan menampilkan pesan eror
+                throw new InvalidArgumentException("Jurusan tidak valid."); // kalau jurusan nya tidak valid maka akan menampilkan pesan eror
             }
 
-            $db['siswa'][] = [
-                'nis'        => $nis,
+            $db['siswa'][] = [ // menambahkan data siswa baru ke array siswa
+                'nis'        => $nis, 
                 'nama'       => $nama,
                 'jurusan'    => $jurusan,
                 'status'     => trim($_POST['status'] ?? 'Reguler'),
                 'keterangan' => trim($_POST['keterangan'] ?? ''),
             ];
-        } elseif ($aksi === 'ubah_siswa') {
+        } elseif ($aksi === 'ubah_siswa') { // ngecek kalau aksi nya ubah siswa
             $statusAksi = 'UPDATE';
             $lama = trim($_POST['nis_lama'] ?? '');
             $baru = trim($_POST['nis_baru'] ?? '');
             $jurusan = trim($_POST['jurusan'] ?? 'RPL');
             $pos = $cariIndeksSiswa($db['siswa'], $lama);
             if ($pos < 0 || $baru === '') {
-                throw new InvalidArgumentException("Data ubah siswa tidak valid.");
+                throw new InvalidArgumentException("Data ubah siswa tidak valid."); // ngecek kalau nis lama nya tidak ada di data siswa atau nis baru nya kosong, maka akan menampilkan pesan eror
             }
-            if ($lama !== $baru && $cariIndeksSiswa($db['siswa'], $baru) >= 0) {
-                throw new InvalidArgumentException("NIS '$baru' sudah dipakai.");
+            if ($lama !== $baru && $cariIndeksSiswa($db['siswa'], $baru) >= 0) { // ngecek kalau nis lama nya tidak sama dengan nis baru nya dan nis baru nya sudah ada di data siswa, maka akan menampilkan pesan eror
+                throw new InvalidArgumentException("NIS '$baru' sudah dipakai."); // kalau nis baru nya sudah ada maka akan menampilkan pesan eror
             }
 
-            $db['siswa'][$pos] = [
+            $db['siswa'][$pos] = [ // mengubah data siswa yang ada di array siswa
                 'nis'        => $baru,
                 'nama'       => trim($_POST['nama'] ?? ''),
                 'jurusan'    => $jurusan,
@@ -304,7 +304,7 @@ $warnaStatus = TampilanWarnaCrud::warnaAksi($statusAksi);
 </head>
 <body>
 
-<h1>Quiz PBO - OOP &amp; CRUD</h1>
+<h1>TAMPILAN MAHSISWA  &amp; MENGGUNAKAN OOP &amp; CRUD</h1>
 <div class="badge-aksi">Status Terakhir: <?= htmlspecialchars($statusAksi) ?></div>
 
 <?php if ($pesanGagal !== ''): ?>
